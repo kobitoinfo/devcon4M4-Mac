@@ -1,0 +1,46 @@
+{
+  "name": "M4 ML Environment (uv)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "USERNAME": "vscode"
+    }
+  },
+  "remoteUser": "vscode",
+  // Mac側のプロジェクトフォルダをコンテナ内の /workspace にガッチリ繋ぐ設定
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  // コンテナ起動時に開くデフォルトの場所を指定
+  "workspaceFolder": "/workspace",
+  "containerEnv": {
+    // コンテナ内では、仮想環境を /workspace ではない場所に作るように指定
+    "UV_PROJECT_ENVIRONMENT": "/home/vscode/.venv"
+  }
+
+  "customizations": {
+    "vscode": {
+      "settings": {
+        // VS Codeにコンテナ専用のPythonパスを教える
+        "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python",
+        "python.interpreterPath": "/home/vscode/.venv/bin/python",
+        //        "python.defaultInterpreterPath": "/workspace/.venv/bin/python",
+        "python.terminal.activateEnvInSelectedTerminal": true,
+        "jupyter.notebookEditor.defaultKernel": "/workspace/.venv/bin/python",
+        // ターミナル起動時に自動的に bash を使い、環境を有効化する
+        // "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.formatOnSave": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        }
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-toolsai.jupyter",
+        "tamasfe.even-better-toml"
+      ]
+    }
+  },
+  // 起動時に最新の依存関係を反映
+  "postCreateCommand": "uv sync"
+}
